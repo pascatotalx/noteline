@@ -263,6 +263,30 @@
     return null;
   }
 
+  // ---------- H-14 Fall-Kennung ----------
+  // Ohne verwechselbare Zeichen (0/O, 1/I/L, U), damit man sie auch vorlesen und abtippen kann
+  const KENNUNG_ZEICHEN = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const KENNUNG = /^NL-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}$/;
+  function zufallsZahlen(anzahl) {
+    const c = typeof globalThis !== 'undefined' && globalThis.crypto;
+    if (c && typeof c.getRandomValues === 'function') return Array.from(c.getRandomValues(new Uint32Array(anzahl)));
+    return Array.from({ length: anzahl }, () => Math.floor(Math.random() * 2 ** 32));
+  }
+  /** Neue Kennung wie „NL-7K3Q“, die noch nicht in `vergeben` (Set oder Liste) vorkommt. */
+  function neueKennung(vergeben = []) {
+    const belegt = vergeben instanceof Set ? vergeben : new Set(vergeben);
+    for (;;) {
+      const k = 'NL-' + zufallsZahlen(4).map(z => KENNUNG_ZEICHEN[z % KENNUNG_ZEICHEN.length]).join('');
+      if (!belegt.has(k)) return k;
+    }
+  }
+  /** Einstieg für einen neuen Claude-Chat: Kennung, Kunde, Ticket, erster Stichpunkt. Ohne Ansprechpartner, Telefon, TeamViewer. */
+  function claudeEinstieg(n) {
+    const kopf = ['Fall ' + n.kennung, str(n.kunde).trim(), str(n.ticket).trim() && 'Ticket ' + str(n.ticket).trim()].filter(Boolean).join(' · ');
+    const problem = ersteZeile(n.text);
+    return kopf + (problem ? '\nProblem: ' + problem : '') + '\n\n';
+  }
+
   // ---------- H-13 Nächster Schritt ----------
   const TODO_MARKE = /(?:^|[\s,;])(?:to-?do\s*:|->)\s*(\S.*)$/i;
   /** Lokales Datum als JJJJ-MM-TT. */
@@ -395,7 +419,7 @@
   function neueNotiz(raw, now = new Date(), optionen = {}) {
     const { kunde, ansprechpartner, text, telefon, ticket, tvId = '', tvPw = '', todo = '', todoFaellig = null } = parseQuickInput(raw, { ...optionen, jetzt: now });
     const iso = now.toISOString();
-    return { id: uid(), erstellt: iso, geaendert: iso, kunde, ansprechpartner, ticket, telefon, tvId, tvPw, text,
+    return { id: uid(), kennung: neueKennung(optionen.kennungen || []), erstellt: iso, geaendert: iso, kunde, ansprechpartner, ticket, telefon, tvId, tvPw, text,
       status: 'offen', prio: 'normal', rueckruf: null, erinnertFuer: null, todo, todoFaellig };
   }
 
@@ -456,7 +480,7 @@
 
   // ---------- H-4 / H-5 Spuren und Suche ----------
   // Suche bewusst ohne TeamViewer-Passwort (H-12); die ID wird mit und ohne Leerzeichen gefunden
-  const passtNotiz = (n, q) => !q || [n.kunde, n.ansprechpartner, n.ticket, n.telefon, n.text, n.todo, n.tvId, tvAnzeige(n.tvId)].join(' ').toLowerCase().includes(q);
+  const passtNotiz = (n, q) => !q || [n.kennung, n.kunde, n.ansprechpartner, n.ticket, n.telefon, n.text, n.todo, n.tvId, tvAnzeige(n.tvId)].join(' ').toLowerCase().includes(q);
   const passtWissen = (w, q) => !q || [w.titel, w.wert].join(' ').toLowerCase().includes(q);
 
   function lanes(notizen, suche = '', now = new Date()) {
@@ -611,6 +635,7 @@
     feld('Ansprechpartner', n.ansprechpartner);
     feld('Telefon', n.telefon);
     feld('Ticket', n.ticket);
+    feld('Noteline-Fall', n.kennung); // H-14: so steht die Kennung auch im Ticket
     feld('TeamViewer-ID', tvAnzeige(n.tvId)); // Passwort bewusst nicht (H-12)
     feld('Status', { offen: 'Offen', wartet: 'Wartet', erledigt: 'Erledigt' }[n.status]);
     if (n.rueckruf) {
@@ -644,6 +669,7 @@
       erinnertFuer: isoOderNull(n && n.erinnertFuer),
       todo: str(n && n.todo).replace(/\s*\n\s*/g, ' '),
       todoFaellig: /^\d{4}-\d{2}-\d{2}$/.test(str(n && n.todoFaellig)) ? n.todoFaellig : null,
+      kennung: KENNUNG.test(str(n && n.kennung)) ? n.kennung : '', // fehlende vergibt normalize() (H-14)
     };
   }
 
@@ -656,6 +682,12 @@
   function normalize(d) {
     const src = d && typeof d === 'object' ? d : {};
     const notizen = (Array.isArray(src.notizen) ? src.notizen : []).filter(x => x && typeof x === 'object').map(normalizeNotiz);
+    // H-14: fehlende oder doppelte Kennungen einmalig vergeben; die zuerst stehende Notiz behält ihre
+    const vergeben = new Set();
+    for (const n of notizen) {
+      if (!n.kennung || vergeben.has(n.kennung)) n.kennung = neueKennung(new Set([...vergeben, ...notizen.map(x => x.kennung)]));
+      vergeben.add(n.kennung);
+    }
     const wissen = (Array.isArray(src.wissen) ? src.wissen : []).filter(x => x && typeof x === 'object').map(normalizeWissen);
     const ui = src.ui && typeof src.ui === 'object' ? src.ui : {};
     const closed = ui.closed && typeof ui.closed === 'object' ? { ...ui.closed } : { erledigt: true };
@@ -675,7 +707,7 @@
     startOfDay, endOfDay, tageZwischen,
     parseQuickInput, neueNotiz, istLeer, ersteZeile, uid, pruefeTicketVorlage, ticketUrl,
     kundeMitAnsprechpartner, nurKuerzel, kundenVorschlag, tvAnzeige, rueckrufDatum, rueckrufZeit, rueckrufAus,
-    rrState, faelligeErinnerungen, anzahlFaellig, todoAusEingabe, todoFaellig, faelligeTodos, todoLabel, todoAbhaken, tagIso,
+    neueKennung, claudeEinstieg, rrState, faelligeErinnerungen, anzahlFaellig, todoAusEingabe, todoFaellig, faelligeTodos, todoLabel, todoAbhaken, tagIso,
     passtNotiz, passtWissen, lanes,
     placeholders, fillTemplate, istLink, wissenTyp, parseWissenEingabe, wissenVorschau, wissenAbschnitte, favoriten, notizAlsText,
     normalize, normalizeNotiz, normalizeWissen,

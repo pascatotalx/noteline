@@ -532,3 +532,38 @@ test('H-13: Normalisieren, Text kopieren, leere Notiz', () => {
   assert.match(NL.notizAlsText(n13({ todo: 'Zeiten eintragen' })), /Nächster Schritt: Zeiten eintragen/);
   assert.equal(NL.istLeer({ todo: 'nur ein Schritt' }), false);
 });
+
+// ---------- H-14 Fall-Kennung (1.7.0) ----------
+test('H-14: neue Notizen bekommen eine eindeutige, lesbare Kennung', () => {
+  const muster = /^NL-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}$/;
+  const vergeben = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const k = NL.neueKennung(vergeben);
+    assert.match(k, muster);
+    assert.ok(!vergeben.has(k), 'doppelt: ' + k);
+    vergeben.add(k);
+  }
+  const n = NL.neueNotiz('PX Sonnenschein, Drucker offline', new Date(), { kennungen: ['NL-AAAA'] });
+  assert.match(n.kennung, muster);
+});
+
+test('H-14: vorhandene Notizen bekommen beim Laden einmalig eine Kennung, Doppelte werden aufgelöst', () => {
+  const d = NL.normalize({ notizen: [{ id: 'a', kennung: 'NL-7K3Q' }, { id: 'b' }, { id: 'c', kennung: 'NL-7K3Q' }, { id: 'd', kennung: 'kaputt' }] });
+  const k = d.notizen.map(n => n.kennung);
+  assert.equal(k[0], 'NL-7K3Q');                                      // erste behält ihre
+  assert.equal(new Set(k).size, 4);
+  for (const x of k) assert.match(x, /^NL-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}$/);
+  // stabil: einmal vergeben, bleibt sie beim nächsten Laden gleich
+  assert.deepEqual(NL.normalize(JSON.parse(JSON.stringify(d))).notizen.map(n => n.kennung), k);
+});
+
+test('H-14: Suche über die Kennung, Einstieg für Claude, Text fürs Ticket', () => {
+  const n = NL.normalizeNotiz({ kennung: 'NL-7K3Q', kunde: 'Praxis Sonnenschein', ansprechpartner: 'Frau Beispiel', telefon: '0123 4567890',
+    ticket: '#10234', text: 'Kartenterminal meldet Verbindungsfehler\nNeustart besprochen', tvId: '123456789', tvPw: 'geheim' });
+  assert.ok(NL.passtNotiz(n, 'nl-7k3q'));
+  const c = NL.claudeEinstieg(n);
+  assert.equal(c, 'Fall NL-7K3Q · Praxis Sonnenschein · Ticket #10234\nProblem: Kartenterminal meldet Verbindungsfehler\n\n');
+  for (const nicht of ['Beispiel', '0123', '123', 'geheim']) assert.ok(!c.includes(nicht), 'enthält ' + nicht);
+  assert.equal(NL.claudeEinstieg(NL.normalizeNotiz({ kennung: 'NL-2222' })), 'Fall NL-2222\n\n');
+  assert.match(NL.notizAlsText(n), /Ticket: #10234\nNoteline-Fall: NL-7K3Q/);
+});
