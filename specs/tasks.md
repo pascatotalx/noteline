@@ -115,6 +115,13 @@ Kleine, einzeln prüfbare Schritte in Abhängigkeitsreihenfolge. Jede Aufgabe ne
 | T-87 | „Nächster Schritt“ einklappbar, Knopf neben Rückruf, Strg+T klappt auf (1.6.1) | H-13 | [x] |
 | T-86 | Sammel-Meldung am Morgen, Prüfung mit Testdaten in der echten App, README, Changelog | H-13 | [x] |
 
+## Meilenstein 1.7.0 – Fall-Kennung
+
+| # | Aufgabe | Spec | Status |
+|---|---|---|---|
+| T-88 | Fall-Kennung: Vergabe, Nachtragen, Eindeutigkeit, Suche, Claude-Einstieg + Tests | H-14 | [x] |
+| T-89 | Oberfläche: Kennung in der Notiz, „Kennung kopieren“, „Für Claude kopieren“, Prüfung mit Testdaten | H-14 | [x] |
+
 ## Backlog
 
 | # | Aufgabe | Spec |

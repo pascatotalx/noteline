@@ -3,7 +3,7 @@
 Beschreibt **was** Noteline kann und **warum**. Das Wie steht in `plan.md`.
 Die Kennungen (z. B. `H-3`) werden in `tasks.md`, im Code und in den Tests referenziert.
 
-Stand: Version 1.6.1 (12.11.2026). `[x]` = umgesetzt und getestet, `[ ]` = offen oder nur manuell prüfbar (T-16).
+Stand: Version 1.7.0 (04.12.2026). `[x]` = umgesetzt und getestet, `[ ]` = offen oder nur manuell prüfbar (T-16).
 
 ---
 
@@ -157,6 +157,17 @@ welcher noch zu tun ist, z. B. „Zeiten eintragen, sobald der Kollege das Ticke
       oder überfällig sind (nicht eine Meldung pro Notiz).
 - [x] Der Schritt wird mit durchsucht und bei „Als Text kopieren“ als „Nächster Schritt“ ausgegeben.
 - Bewusst nicht: keine Nachfrage beim Schließen einer Notiz (A-4: Bestätigungen werden aus Gewohnheit weggeklickt).
+
+**H-14 Fall-Kennung für Claude-Chats.** (1.7.0, Wunsch von Pascal: Fehleranalysen laufen in Claude-Chats, die später nicht
+mehr zu finden sind. Noteline soll nur der Verweis sein, kein zweites Ticketsystem: Analyse im Chat, Offizielles im Ticket.)
+- [x] Jede Notiz hat eine kurze, eindeutige **Fall-Kennung** wie `NL-7K3Q` (ohne verwechselbare Zeichen 0/O, 1/I/L, U).
+      Neue Notizen bekommen sie sofort, vorhandene beim ersten Start einmalig. Sie ändert sich nie und enthält keine Kundendaten.
+- [x] Die Kennung steht oben in der Notiz; ein Klick darauf kopiert sie. Die Suche findet eine Notiz auch über ihre Kennung.
+- [x] **„Für Claude kopieren“** legt einen kurzen Einstieg in die Zwischenablage: Kennung, Kunde, Ticket und den ersten
+      Stichpunkt. Bewusst ohne Ansprechpartner, Telefon und TeamViewer-Daten (so wenig Kundendaten wie nötig).
+- [x] „Als Text kopieren“ (H-10) nennt die Kennung mit, damit sie auch im Ticket steht.
+- Bewusst nicht: keine Chat-Links in Noteline (umständlich in der Desktop-App), keine automatische Verbindung zu Claude
+  (keine Schnittstelle nach außen, D-7), keine Zusammenfassungen aus Claude in Noteline.
 
 **H-10 Notiz als Text kopieren.** Damit die Notiz ohne Abtippen ins Ticketsystem kommt.
 - [x] Ein Knopf *Als Text kopieren* in der Notiz kopiert Kunde, Ansprechpartner, Telefon, Ticket, Status,

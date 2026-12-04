@@ -277,3 +277,9 @@ Version erhöhen: `npm version patch|minor --no-git-tag-version`, CHANGELOG erg�
   `parseQuickInput` schneidet `todo:` / ` -> ` vor allen anderen Erkennungen ab (Nummern im Schritt bleiben im Schritt).
 - `app.js`: Feld und Fälligkeits-Knöpfe in der Notiz, Abhaken-Knopf in der Zeile, Strg+T, Vorschau-Anzeige,
   Sammel-Meldung in `checkReminders()` über die vorhandene `erinnern`-Brücke (ohne Notiz-Kennung bei mehreren).
+
+## 17. Fall-Kennung (Version 1.7) – H-14
+- Notiz-Feld `kennung`: `NL-` + 4 Zeichen aus `23456789ABCDEFGHJKMNPQRSTVWXYZ` (29⁴ ≈ 700 000 Möglichkeiten), Zufall aus
+  `crypto.getRandomValues`. `normalize()` vergibt fehlende Kennungen und löst Doppelte auf (die zuerst stehende behält sie).
+- `neueNotiz(raw, now, { kennungen })` würfelt so lange, bis die Kennung frei ist.
+- `claudeEinstieg(n)` baut den Text für Claude; `passtNotiz` und `notizAlsText` berücksichtigen die Kennung.
