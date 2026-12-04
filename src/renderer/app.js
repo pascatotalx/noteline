@@ -333,7 +333,7 @@ function renderBanner() {
 // ---------- Notizen ----------
 function createNote(raw, instant) {
   if (schreibgeschuetzt()) return;
-  const n = NL.neueNotiz(raw, new Date(), { kunden: bekannteKunden() });
+  const n = NL.neueNotiz(raw, new Date(), { kunden: bekannteKunden(), kennungen: D.notizen.map(x => x.kennung) });
   D.notizen.unshift(n); save();
   S.q = ''; $('#q').value = ''; notizVorschau();
   S.tab = 'hotline';
@@ -359,7 +359,7 @@ function notizHtml(n, imBlatt) {
       <div class="s-titlewrap">
         <input class="s-kunde" id="sKunde" type="text" autocomplete="off" placeholder="Kunde …" value="${esc(n.kunde)}" aria-label="Kunde">
         <input class="s-ap" id="sAp" type="text" autocomplete="off" placeholder="Ansprechpartner …" value="${esc(n.ansprechpartner)}" aria-label="Ansprechpartner">
-        <span class="s-meta num" id="sMeta"></span>
+        <span class="s-metaline"><button class="s-kennung press" type="button" data-kennung title="Fall-Kennung kopieren, z. B. für die Suche in Claude" translate="no">${esc(n.kennung)}</button><span class="s-meta num" id="sMeta"></span></span>
       </div>
       <button class="btn-white press" type="button" data-close>Fertig</button>
     </div>
@@ -374,7 +374,7 @@ function notizHtml(n, imBlatt) {
         <label>Passwort<span class="field-row"><input class="field mono" id="sTvPw" type="text" autocomplete="off" spellcheck="false" placeholder="TeamViewer-Passwort …" value="${esc(n.tvPw)}"><button class="q-btn press" type="button" data-kopiere="tvPw" title="Passwort kopieren"><span class="sr">Passwort kopieren</span>${ICON.kopie}</button></span></label>
       </div>
       <textarea class="s-text" id="sText" aria-label="Stichpunkte" placeholder="Stichpunkte zum Anruf …">${esc(n.text)}</textarea>
-      <div class="s-foot"><span class="saved">${ICON.saved}<span>${S.schutz ? 'Schutzmodus: nicht gespeichert' : 'Automatisch gespeichert'}</span></span><button class="btn-ghost press" type="button" id="sKopie" title="Kunde, Ansprechpartner, Telefon, Ticket, Rückruf und Stichpunkte als Text kopieren">Als Text kopieren</button><button class="link-danger" type="button" id="sDel">Löschen</button></div>
+      <div class="s-foot"><span class="saved">${ICON.saved}<span>${S.schutz ? 'Schutzmodus: nicht gespeichert' : 'Automatisch gespeichert'}</span></span><button class="btn-ghost press" type="button" id="sClaude" title="Einstieg für einen neuen Claude-Chat kopieren: Fall-Kennung, Kunde, Ticket, Problem">Für Claude</button><button class="btn-ghost press" type="button" id="sKopie" title="Kunde, Ansprechpartner, Telefon, Ticket, Rückruf und Stichpunkte als Text kopieren">Als Text kopieren</button><button class="link-danger" type="button" id="sDel">Löschen</button></div>
     </div>`;
 }
 
@@ -827,6 +827,8 @@ document.addEventListener('click', (e) => {
     const n = findN(S.openId); if (!n || !n[d.kopiere]) return toast('Noch nichts eingetragen');
     copyText(n[d.kopiere], null); return toast(d.kopiere === 'tvId' ? 'TeamViewer-ID kopiert' : 'Passwort kopiert');
   }
+  if ('kennung' in d) { const n = findN(S.openId); if (n) { copyText(n.kennung, null); toast(`Kennung ${n.kennung} kopiert`); } return; } // H-14
+  if (t.id === 'sClaude') { const n = findN(S.openId); if (n) { copyText(NL.claudeEinstieg(n), null); toast('Für Claude kopiert – in einem neuen Chat einfügen'); } return; }
   if (t.id === 'sKopie') { const n = findN(S.openId); if (n) { copyText(NL.notizAlsText(n), null); toast('Notiz als Text kopiert'); } return; }
   if (d.undo !== undefined) return rueckgaengigAusfuehren();
   if (t.id === 'qCreate') return createNote(S.q, false);
@@ -967,7 +969,12 @@ function tick() { const d = new Date(); $('#clock').textContent = fClock.format(
   S.datei = r.datei || 'daten.json';
   S.verschluesselt = !!r.verschluesselt;
   if (r.status === 'defekt') S.schutz = r;
-  else if (r.daten) D = NL.normalize(r.daten);
+  else if (r.daten) {
+    D = NL.normalize(r.daten);
+    // H-14: neu vergebene Fall-Kennungen sofort festschreiben, sonst gäbe es nach einem Neustart ohne Änderung andere
+    const roh = Array.isArray(r.daten.notizen) ? r.daten.notizen : [];
+    if (roh.length !== D.notizen.length || D.notizen.some((n, i) => !roh[i] || roh[i].kennung !== n.kennung)) save();
+  }
   // Fehlt eine Angabe, bleibt der Standardwert aus S stehen – die Oberfläche startet trotzdem.
   const optional = async (fn) => { try { await fn(); } catch { /* Standardwert bleibt */ } };
   await optional(async () => { S.einst = { ...S.einst, ...(await bridge.einstellungen()) }; });
