@@ -50,6 +50,9 @@ Was sich geändert hat, steht im [Changelog](CHANGELOG.md) und bei jedem [Releas
 - **Ticket mit einem Klick öffnen:** Einmal die Ticket-Adresse eures Systems hinterlegen, dann wird jede
   Ticketnummer zum Link.
 - **Spuren statt Textwüste:** *Jetzt*, *To-do*, *Offen*, *Wartet*, *Erledigt*, mit Priorität und Ticketnummer.
+- **Fall-Kennung für KI-Chats:** Jede Notiz hat eine kurze Kennung wie `NL-7K3Q`. „Für Claude“ kopiert einen Einstieg mit
+  Kennung, Kunde, Ticket und Problem für einen neuen Chat. Über die Kennung findet man den Chat später wieder, und die
+  Noteline-Suche findet die Notiz. Noteline speichert dabei nur die Kennung, keine Chat-Inhalte.
 - **Nächster Schritt:** Jede Notiz hat ein Feld für das, was noch zu tun ist, mit Fälligkeit (Heute, Morgen, Datum). Solche
   Notizen landen in der Spur *To-do* und zeigen den Schritt direkt in der Liste. Ein Haken trägt ihn erledigt in die Stichpunkte
   ein. Das Feld ist eingeklappt und öffnet sich über den Knopf neben „Rückruf“ oder mit `Strg+T`. Beim Tippen reicht

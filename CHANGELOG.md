@@ -3,6 +3,15 @@
 Alle nennenswerten Änderungen an Noteline. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.7.0] – 2026-12-04
+
+### Neu
+- **Fall-Kennung pro Notiz:** Jede Notiz hat jetzt eine kurze, eindeutige Kennung wie `NL-7K3Q` (ohne verwechselbare
+  Zeichen). Sie steht oben in der Notiz, ein Klick kopiert sie. Bestehende Notizen bekommen ihre Kennung einmalig beim Start.
+- **„Für Claude“** kopiert einen Einstieg für einen neuen Claude-Chat: Kennung, Kunde, Ticket und Problem. Bewusst ohne
+  Ansprechpartner, Telefon und TeamViewer-Daten. Über die Kennung findet man den Chat später über die Claude-Suche wieder.
+- Die Suche in Noteline findet Notizen auch über ihre Kennung. „Als Text kopieren“ nennt sie mit, so steht sie auch im Ticket.
+
 ## [1.6.1] – 2026-11-12
 
 ### Geändert
@@ -247,6 +256,7 @@ Erste veröffentlichte Version. Neuaufbau des Prototyps „Hotline-Notizen“ na
 - Eine ins Fenster gezogene Datei ersetzt nicht mehr die App-Oberfläche.
 - Strengere Sicherheitseinstellungen (Sandbox, Content-Security-Policy ohne Inline-Skripte).
 
+[1.7.0]: https://github.com/pascatotalx/noteline/releases/tag/v1.7.0
 [1.6.1]: https://github.com/pascatotalx/noteline/releases/tag/v1.6.1
 [1.6.0]: https://github.com/pascatotalx/noteline/releases/tag/v1.6.0
 [1.5.3]: https://github.com/pascatotalx/noteline/releases/tag/v1.5.3
